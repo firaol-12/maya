@@ -29,7 +29,7 @@ export function CartView(): React.JSX.Element {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-8">
+      <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-8">
         Your Cart{" "}
         <span className="text-neutral-400 dark:text-neutral-500 font-normal text-lg">
           ({totalItems} {totalItems === 1 ? "item" : "items"})
@@ -42,7 +42,7 @@ export function CartView(): React.JSX.Element {
           {items.map(({ product, quantity }) => (
             <li
               key={product.id}
-              className="flex gap-4 bg-white dark:bg-neutral-800 border border-neutral-100 dark:border-neutral-700 rounded-2xl p-4 shadow-sm"
+              className="flex gap-4 bg-card border border-neutral-100 dark:border-neutral-700 rounded-2xl p-4 shadow-sm"
             >
               <Link href={`/products/${product.slug}`} className="flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-brand-50 dark:bg-neutral-900">
                 <Image
@@ -111,8 +111,8 @@ export function CartView(): React.JSX.Element {
 
         {/* Order summary */}
         <aside className="lg:col-span-1">
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-100 dark:border-neutral-700 rounded-2xl p-6 shadow-sm sticky top-20">
-            <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-50 mb-5">Order Summary</h2>
+          <div className="bg-card border border-neutral-100 dark:border-neutral-700 rounded-2xl p-6 shadow-sm sticky top-20">
+            <h2 className="text-lg font-bold text-foreground mb-5">Order Summary</h2>
 
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
@@ -127,7 +127,7 @@ export function CartView(): React.JSX.Element {
                 <dt>Tax (est.)</dt>
                 <dd className="font-medium text-neutral-800 dark:text-neutral-200">${(totalPrice * 0.08).toFixed(2)}</dd>
               </div>
-              <div className="border-t border-neutral-100 dark:border-neutral-700 pt-3 flex justify-between font-bold text-base text-neutral-900 dark:text-neutral-50">
+              <div className="border-t border-neutral-100 dark:border-neutral-700 pt-3 flex justify-between font-bold text-base text-foreground">
                 <dt>Total</dt>
                 <dd>${(totalPrice * 1.08).toFixed(2)}</dd>
               </div>

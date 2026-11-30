@@ -8,6 +8,8 @@ import { useCart } from "@/hooks/use-cart";
 import { useTheme } from "@/components/ui/ThemeProvider";
 import { NAV_LINKS } from "@/constants";
 import { cn } from "@/lib/utils";
+import { PaletteSwitcher } from "@/components/ui/PaletteSwitcher";
+import { UserMenu } from "@/components/auth/UserMenu";
 
 export function Navbar(): React.JSX.Element {
   const { totalItems } = useCart();
@@ -15,7 +17,7 @@ export function Navbar(): React.JSX.Element {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-white dark:bg-neutral-900 border-b border-neutral-100 dark:border-neutral-800 shadow-sm transition-colors duration-200">
+    <header className="sticky top-0 z-50 bg-background/90 backdrop-blur border-b border-neutral-100 dark:border-neutral-800 shadow-sm transition-colors duration-200">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
         {/* Logo — blue on light, white on dark */}
@@ -62,6 +64,7 @@ export function Navbar(): React.JSX.Element {
             <SearchIcon />
           </button>
 
+          <PaletteSwitcher />
           {/* Dark mode toggle */}
           <button
             onClick={toggle}
@@ -85,6 +88,7 @@ export function Navbar(): React.JSX.Element {
             )}
           </Link>
 
+          <UserMenu />
           {/* Hamburger — mobile only */}
           <button
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -106,7 +110,7 @@ export function Navbar(): React.JSX.Element {
             : "max-h-0"
         )}
       >
-        <ul className="px-4 py-3 flex flex-col gap-1 bg-white dark:bg-neutral-900">
+        <ul className="px-4 py-3 flex flex-col gap-1 bg-background">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <Link

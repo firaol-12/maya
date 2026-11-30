@@ -6,6 +6,7 @@
 maya/
 ├── .kiro/                          # Kiro steering, specs, and hooks
 │   └── steering/
+├── prisma/                         # schema.prisma, migrations, seed.ts
 ├── public/
 │   └── models/                     # 3D assets (.glb / .gltf)
 ├── src/
@@ -19,7 +20,9 @@ maya/
 │   │   │       └── page.tsx        # Cart
 │   │   ├── dashboard/              # Seller ad tracking dashboard
 │   │   │   └── page.tsx
+│   │   ├── sign-in/, sign-up/      # Auth pages
 │   │   ├── api/                    # Route Handlers
+│   │   │   ├── auth/[...all]/      # Better Auth handler
 │   │   │   ├── ads/
 │   │   │   │   └── route.ts        # Ad event ingestion endpoint
 │   │   │   └── products/
@@ -34,9 +37,10 @@ maya/
 │   │   ├── cart/                   # Cart components
 │   │   └── dashboard/              # Ad analytics dashboard components
 │   ├── lib/
-│   │   ├── supabase/
-│   │   │   ├── client.ts           # Browser Supabase client
-│   │   │   └── server.ts           # Server Supabase client
+│   │   ├── db.ts                   # Prisma client singleton
+│   │   ├── auth.ts                 # Better Auth server config
+│   │   ├── auth-client.ts          # Better Auth browser client
+│   │   ├── session.ts              # getSessionUser / requireUser helpers
 │   │   ├── mediapipe/
 │   │   │   └── face-landmarker.ts  # MediaPipe setup and worker bridge
 │   │   ├── three/
@@ -70,13 +74,13 @@ maya/
 | Types / Interfaces | PascalCase | `interface Product`, `type AdEvent` |
 | Variables / functions | camelCase | `const productSlug`, `function fetchProducts()` |
 | Constants | SCREAMING_SNAKE_CASE | `MAX_CART_ITEMS` |
-| Supabase table names | snake_case | `products`, `ad_events` |
+| Database table names | snake_case | `products`, `ad_events` |
 
 ## Module Boundaries
 
 - `app/` — routing and page-level data fetching only; keep pages thin, delegate to components
-- `components/` — UI only; no direct Supabase calls; receive data via props or context
-- `lib/` — all external integrations (Supabase, MediaPipe, Three.js helpers); no React components here
+- `components/` — UI only; no direct database calls; receive data via props or context
+- `lib/` — all external integrations (database, auth, MediaPipe, Three.js helpers); no React components here
 - `hooks/` — browser-only logic; all files implicitly `"use client"`
 - `types/` — pure TypeScript; no runtime imports
 
@@ -85,8 +89,9 @@ maya/
 | File | Purpose |
 |------|---------|
 | `src/app/layout.tsx` | Root layout, global providers |
-| `src/lib/supabase/server.ts` | Server-side Supabase client (RSC + Route Handlers) |
-| `src/lib/supabase/client.ts` | Browser Supabase client |
+| `src/lib/db.ts` | Prisma client (server only) |
+| `src/lib/auth.ts` | Better Auth config, roles |
+| `prisma/schema.prisma` | Database schema |
 | `src/lib/mediapipe/face-landmarker.ts` | MediaPipe Face Landmarker init and worker bridge |
 | `src/lib/utils.ts` | `cn()` utility (clsx + tailwind-merge) |
 | `src/types/` | Shared domain types consumed across the app |

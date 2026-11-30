@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Dancing_Script, Geist, Geist_Mono, Lora } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/hooks/use-cart";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
@@ -12,6 +12,14 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const dancingScript = Dancing_Script({
+  variable: "--font-dancing",
+  subsets: ["latin"],
+});
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+});
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -34,6 +42,8 @@ export const metadata: Metadata = {
 const themeScript = `
 (function(){
   try {
+    var p = localStorage.getItem('maya-palette');
+    if (p === 'coral' || p === 'orange' || p === 'blue' || p === 'violet') document.documentElement.dataset.palette = p;
     var s = localStorage.getItem('maya-theme');
     if (s === 'dark') { document.documentElement.classList.add('dark'); return; }
     if (s === 'light') return;
@@ -52,14 +62,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-palette="coral"
+      className={`${geistSans.variable} ${geistMono.variable} ${dancingScript.variable} ${lora.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         {/* No-flash theme script — runs synchronously before paint */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-50 transition-colors duration-200">
+      <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-200">
         <ThemeProvider>
           <CartProvider>
             <Navbar />

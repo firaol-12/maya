@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Product } from "@/types/product";
 import { CategoryFilter } from "./CategoryFilter";
 import { ProductCard } from "./ProductCard";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 
 interface ProductGridProps {
   products: Product[];
@@ -24,12 +25,8 @@ export function ProductGrid({ products }: ProductGridProps): React.JSX.Element {
       className="px-4 sm:px-6 lg:px-8 py-10 max-w-7xl mx-auto w-full"
       aria-label="Product catalog"
     >
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-neutral-50">Shop Glasses</h2>
-        <span className="text-sm text-neutral-500 dark:text-neutral-400">{filtered.length} items</span>
-      </div>
-
-      <div className="mb-6">
+      <SectionHeading title="Category" />
+      <div className="mb-8">
         <CategoryFilter selected={category} onChange={setCategory} />
       </div>
 

@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useCart } from "@/hooks/use-cart";
 import type { Product } from "@/types/product";
 import { cn } from "@/lib/utils";
+import { Camera } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ProductViewerPanel } from "@/components/product/ProductViewerPanel";
 import { TryOnModal } from "@/components/tryon/TryOnModal";
 
@@ -86,14 +88,10 @@ export function ProductDetail({ product }: ProductDetailProps): React.JSX.Elemen
             ))}
           </ul>
 
-          <button
-            type="button"
-            onClick={() => setTryOnOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-600 active:scale-95 active:bg-brand-700"
-          >
-            <span aria-hidden="true">📷</span>
+          <Button type="button" size="lg" onClick={() => setTryOnOpen(true)} className="w-full">
+            <Camera />
             Try it on virtually
-          </button>
+          </Button>
           <div className="flex flex-col sm:flex-row gap-3 mt-2">
             <button
               onClick={handleAddToCart}

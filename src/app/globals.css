@@ -1,49 +1,163 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-/* ─── Maya Brand Tokens ─────────────────────────────────────────────────────── */
-@theme inline {
-  /* Primary blue */
-  --color-brand-50:  #EFF6FF;
-  --color-brand-100: #DBEAFE;
-  --color-brand-200: #CFE0FF;
-  --color-brand-300: #93C5FD;
-  --color-brand-400: #60A5FA;
-  --color-brand-500: #1560F5;
-  --color-brand-600: #1150D4;
-  --color-brand-700: #0D40B3;
-  --color-brand-800: #0A3092;
-  --color-brand-900: #072070;
-
-  /* Neutrals */
-  --color-neutral-50:  #F8FAFC;
-  --color-neutral-100: #F1F5F9;
-  --color-neutral-200: #E2E8F0;
-  --color-neutral-300: #CBD5E1;
-  --color-neutral-400: #94A3B8;
-  --color-neutral-500: #64748B;
-  --color-neutral-600: #475569;
-  --color-neutral-700: #334155;
-  --color-neutral-800: #1E293B;
-  --color-neutral-900: #0F172A;
-
-  /* Typography */
-  --font-sans: var(--font-geist-sans), 'Segoe UI', Arial, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
-
-  /* Radius */
-  --radius-pill: 9999px;
-  --radius-card: 1.25rem;
+/* ─── Color palettes ──────────────────────────────────────────────────────────
+   `brand-*` utilities read these variables, so switching `data-palette` on <html>
+   recolors the whole site. Orange is the default; blue is the original Maya color. */
+:root,
+[data-palette="coral"] {
+  --brand-50: #fff1f0;
+  --brand-100: #fee0dd;
+  --brand-200: #fcc4bf;
+  --brand-300: #f9a29b;
+  --brand-400: #f0726a;
+  --brand-500: #f23f3f;
+  --brand-600: #dc2a33;
+  --brand-700: #b81f2b;
+  --brand-800: #8f1823;
+  --brand-900: #5e1019;
+}
+[data-palette="orange"] {
+  --brand-50: #fff7ed;
+  --brand-100: #ffedd5;
+  --brand-200: #fed7aa;
+  --brand-300: #fdba74;
+  --brand-400: #fb923c;
+  --brand-500: #ea580c;
+  --brand-600: #c2410c;
+  --brand-700: #9a3412;
+  --brand-800: #7c2d12;
+  --brand-900: #5f2310;
+}
+[data-palette="blue"] {
+  --brand-50: #eff6ff;
+  --brand-100: #dbeafe;
+  --brand-200: #cfe0ff;
+  --brand-300: #93c5fd;
+  --brand-400: #60a5fa;
+  --brand-500: #1560f5;
+  --brand-600: #1150d4;
+  --brand-700: #0d40b3;
+  --brand-800: #0a3092;
+  --brand-900: #072070;
+}
+[data-palette="violet"] {
+  --brand-50: #f5f3ff;
+  --brand-100: #ede9fe;
+  --brand-200: #ddd6fe;
+  --brand-300: #c4b5fd;
+  --brand-400: #a78bfa;
+  --brand-500: #7c3aed;
+  --brand-600: #6d28d9;
+  --brand-700: #5b21b6;
+  --brand-800: #4c1d95;
+  --brand-900: #2e1065;
 }
 
-/* ─── Light theme (default) ──────────────────────────────────────────────────── */
+/* ─── shadcn/ui semantic tokens ─────────────────────────────────────────────── */
 :root {
   color-scheme: light;
+  --radius: 1rem;
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: var(--brand-500);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-50);
+  --secondary-foreground: var(--brand-700);
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: var(--brand-100);
+  --accent-foreground: var(--brand-800);
+  --destructive: #dc2626;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: var(--brand-400);
+}
+.dark {
+  color-scheme: dark;
+  /* Surfaces are near-black with a hint of the active palette, so the whites become deep tinted darks. */
+  --background: color-mix(in oklab, var(--brand-900) 14%, #0c0c0d);
+  --foreground: #fafafa;
+  --card: color-mix(in oklab, var(--brand-900) 22%, #121213);
+  --card-foreground: #fafafa;
+  --popover: color-mix(in oklab, var(--brand-900) 22%, #121213);
+  --popover-foreground: #fafafa;
+  --primary: var(--brand-500);
+  --primary-foreground: #ffffff;
+  --secondary: color-mix(in oklab, var(--brand-900) 40%, #121213);
+  --secondary-foreground: #fafafa;
+  --muted: color-mix(in oklab, var(--brand-900) 30%, #121213);
+  --muted-foreground: #b3a9aa;
+  --accent: color-mix(in oklab, var(--brand-900) 45%, #121213);
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --border: color-mix(in oklab, var(--brand-900) 55%, #1c1c1e);
+  --input: color-mix(in oklab, var(--brand-900) 55%, #1c1c1e);
+  --ring: var(--brand-400);
 }
 
-/* ─── Dark theme — triggered by class on <html> ──────────────────────────────── */
-/*
-  Tailwind v4 uses the `dark` variant when the `.dark` class is present on <html>.
-  We set it via ThemeProvider (client component) which reads localStorage and
-  applies the class on mount — no flash thanks to an inline script in layout.
-*/
-@variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+
+  /* Neutrals (zinc) */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-500: #71717a;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-neutral-900: #18181b;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-geist-sans), "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-script: var(--font-dancing), cursive;
+  --font-serif: var(--font-lora), Georgia, serif;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}

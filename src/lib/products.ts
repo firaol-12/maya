@@ -1,43 +1,56 @@
-import type { Product } from "@/types/product";
-import { createServerClient } from "./supabase/server";
+import type { Product, ProductCategory } from "@/types/product";
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/lib/db";
 import { MOCK_PRODUCTS } from "./mock-data";
 
+interface ProductRow {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  price: { toNumber(): number };
+  category: string;
+  imageUrl: string;
+  modelUrl: string | null;
+  createdAt: Date;
+}
+
+function toProduct(row: ProductRow): Product {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    description: row.description,
+    price: row.price.toNumber(),
+    category: row.category as ProductCategory,
+    image_url: row.imageUrl,
+    model_url: row.modelUrl,
+    created_at: row.createdAt.toISOString(),
+  };
+}
+
 export async function getProducts(): Promise<Product[]> {
-  const supabase = createServerClient();
-
-  if (!supabase) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  try {
+    const rows = await db.product.findMany({ orderBy: { createdAt: "desc" } });
+    return rows.length > 0 ? rows.map(toProduct) : MOCK_PRODUCTS;
+  } catch (error) {
+    console.warn("[Maya] Database query failed, using mock data:", error);
     return MOCK_PRODUCTS;
   }
-
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error || !data) {
-    console.warn("[Maya] Supabase query failed, falling back to mock data:", error?.message);
-    return MOCK_PRODUCTS;
-  }
-
-  return data as Product[];
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const supabase = createServerClient();
-
-  if (!supabase) {
-    return MOCK_PRODUCTS.find((p) => p.slug === slug) ?? null;
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  try {
+    const row = await db.product.findUnique({ where: { slug } });
+    if (row) return toProduct(row);
+  } catch (error) {
+    console.warn("[Maya] Database query failed, using mock data:", error);
   }
-
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("slug", slug)
-    .single();
-
-  if (error || !data) {
-    return MOCK_PRODUCTS.find((p) => p.slug === slug) ?? null;
-  }
-
-  return data as Product;
+  return MOCK_PRODUCTS.find((p) => p.slug === slug) ?? null;
 }

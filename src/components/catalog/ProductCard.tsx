@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/hooks/use-cart";
 import type { Product } from "@/types/product";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ProductHoverPreview } from "@/components/catalog/ProductHoverPreview";
 
 interface ProductCardProps {
@@ -17,17 +18,15 @@ export function ProductCard({ product }: ProductCardProps): React.JSX.Element {
   const [hovering, setHovering] = useState(false);
 
   return (
-    <article className="group relative flex flex-col bg-white dark:bg-neutral-800 rounded-[1.25rem] border border-neutral-100 dark:border-neutral-700 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-lg dark:hover:shadow-brand-900/30 transition-all overflow-hidden">
+    <article className="group relative flex flex-col bg-card rounded-[1.25rem] border border-border hover:shadow-lg transition-all overflow-hidden">
       {/* Try-on badge */}
-      <div className="absolute top-3 left-3 z-10">
-        <span className="bg-brand-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide uppercase shadow-sm">
-          Try On
-        </span>
+      <div className="absolute top-3 right-3 z-10">
+        <Badge variant="secondary" className="bg-white text-brand-600 shadow-sm dark:bg-card dark:text-brand-300">Try On</Badge>
       </div>
 
       {/* Product image; a live 3D preview takes over while hovered (mouse only) */}
       <div
-        className="relative aspect-square bg-brand-50 dark:bg-neutral-900 overflow-hidden rounded-t-[1.25rem]"
+        className="relative aspect-square bg-brand-400 dark:bg-brand-700 overflow-hidden rounded-t-[1.25rem]"
         onPointerEnter={(e) => {
           if (e.pointerType === "mouse") setHovering(true);
         }}
@@ -60,17 +59,13 @@ export function ProductCard({ product }: ProductCardProps): React.JSX.Element {
           ${product.price.toFixed(2)}
         </p>
 
-        <button
+        <Button
           onClick={() => addItem(product)}
-          className={cn(
-            "mt-auto w-full py-2.5 rounded-full text-sm font-semibold",
-            "bg-brand-500 text-white hover:bg-brand-600 active:scale-95",
-            "transition-all shadow-sm"
-          )}
+          className="mt-auto w-full"
           aria-label={`Add ${product.name} to cart`}
         >
           Add to Cart
-        </button>
+        </Button>
       </div>
     </article>
   );

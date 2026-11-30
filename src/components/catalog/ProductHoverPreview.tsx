@@ -44,7 +44,7 @@ export function ProductHoverPreview({ product }: ProductHoverPreviewProps): Reac
   return (
     <div
       ref={root}
-      className="absolute inset-0 z-[5] cursor-grab opacity-0 bg-brand-50 active:cursor-grabbing"
+      className="absolute inset-0 z-[5] cursor-grab opacity-0 bg-brand-400 dark:bg-brand-700 active:cursor-grabbing"
       onPointerDown={(e) => {
         down.current = { x: e.clientX, y: e.clientY };
       }}
@@ -54,7 +54,7 @@ export function ProductHoverPreview({ product }: ProductHoverPreviewProps): Reac
       <ProductViewer3D product={product} variant="preview" onReady={handleReady} />
       <span
         ref={hint}
-        className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold text-brand-600 shadow-sm"
+        className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold text-brand-600 dark:bg-card/90 dark:text-brand-300 shadow-sm"
       >
         Drag to rotate
       </span>

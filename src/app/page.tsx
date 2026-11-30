@@ -14,7 +14,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
   return (
     <>
-      <Hero />
+      <Hero products={products} />
       <FeaturedCollections />
       <ProductGrid products={products} />
     </>

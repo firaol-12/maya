@@ -34,20 +34,20 @@ export function TryOnModal({ product, onClose }: TryOnModalProps): React.JSX.Ele
       aria-label={`Virtual try-on: ${product.name}`}
       className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/80 p-4"
     >
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-[1.5rem] bg-white shadow-xl">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-[1.5rem] bg-card text-card-foreground shadow-xl">
         <div className="flex items-center justify-between px-5 py-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-brand-500">Virtual try-on</p>
-            <h2 className="text-base font-bold text-neutral-900">{product.name}</h2>
+            <h2 className="text-base font-bold text-foreground">{product.name}</h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full border-2 border-brand-500 px-4 py-1.5 text-sm font-semibold text-brand-500 hover:bg-brand-50"
+            className="rounded-full border-2 border-brand-500 px-4 py-1.5 text-sm font-semibold text-brand-500 hover:bg-secondary"
           >
             Close
           </button>
         </div>
-        <div className="relative aspect-[4/3] bg-brand-50">
+        <div className="relative aspect-[4/3] bg-brand-50 dark:bg-muted">
           <video
             ref={videoRef}
             muted
@@ -55,12 +55,12 @@ export function TryOnModal({ product, onClose }: TryOnModalProps): React.JSX.Ele
             className={cn("h-full w-full -scale-x-100 object-cover", status !== "ready" && "invisible")}
           />
           {status !== "ready" && (
-            <p className="absolute inset-0 flex items-center justify-center p-8 text-center text-sm text-neutral-600">
+            <p className="absolute inset-0 flex items-center justify-center p-8 text-center text-sm text-muted-foreground">
               {STATUS_MESSAGE[status]}
             </p>
           )}
         </div>
-        <p className="px-5 py-3 text-xs text-neutral-500">
+        <p className="px-5 py-3 text-xs text-muted-foreground">
           Your camera feed stays in this browser. Nothing is recorded or uploaded.
         </p>
       </div>

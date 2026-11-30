@@ -29,7 +29,7 @@ function ToolButton({ label, onClick, pressed, children }: ToolButtonProps): Rea
       aria-pressed={pressed}
       className={cn(
         "flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold shadow-sm transition-colors",
-        pressed ? "bg-brand-500 text-white" : "bg-white text-brand-600 hover:bg-brand-50",
+        pressed ? "bg-brand-500 text-white" : "bg-card text-brand-600 hover:bg-secondary dark:text-brand-300",
       )}
     >
       {children}
@@ -64,7 +64,7 @@ export function ProductViewerPanel({ product }: ProductViewerPanelProps): React.
   return (
     <div
       ref={container}
-      className="relative aspect-square cursor-grab overflow-hidden rounded-[1.5rem] border border-brand-100 bg-brand-50 active:cursor-grabbing"
+      className="relative aspect-square cursor-grab overflow-hidden rounded-[1.5rem] border border-brand-100 bg-brand-50 dark:border-border dark:bg-muted active:cursor-grabbing"
       onPointerDown={handleInteract}
       onWheel={handleInteract}
     >
@@ -94,7 +94,7 @@ export function ProductViewerPanel({ product }: ProductViewerPanelProps): React.
 
       <p
         ref={hint}
-        className="pointer-events-none absolute bottom-3 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-full bg-white/90 px-4 py-1.5 text-xs font-medium text-brand-600 shadow-sm"
+        className="pointer-events-none absolute bottom-3 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-full bg-card/90 px-4 py-1.5 text-xs font-medium text-brand-600 shadow-sm"
       >
         Drag to rotate · Scroll to zoom · Right-click to pan
       </p>

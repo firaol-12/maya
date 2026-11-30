@@ -37,3 +37,11 @@ export const FEATURED_COLLECTIONS = [
     image: "/images/collection-sport.svg",
   },
 ] as const;
+
+export const PALETTES = [
+  { value: "coral", label: "Coral red" },
+  { value: "orange", label: "Sunset orange" },
+  { value: "blue", label: "Maya blue" },
+  { value: "violet", label: "Electric violet" },
+] as const;
+export const DEFAULT_PALETTE = "coral";
