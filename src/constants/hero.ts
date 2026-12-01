@@ -29,7 +29,7 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     headline: ["Hats with", "Attitude"],
     description: "From fedoras to caps. Try one on live with your webcam and find the fit that feels like you.",
     cta: { label: "Shop Hats", href: "/?type=hat#shop" },
-    image: { src: "/images/hero/hat.webp", width: 708, height: 1200, alt: "Man in a brown fedora, sunglasses and a denim jacket" },
+    image: { src: "/images/hero/hat-fedora.webp", width: 618, height: 685, alt: "Smiling man in a tan fedora, glasses and a dark turtleneck" },
     panelClass: "from-brand-300 to-brand-500 dark:from-brand-500 dark:to-brand-700",
     tagTypes: ["hat"],
   },
