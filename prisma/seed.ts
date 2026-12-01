@@ -14,6 +14,7 @@ async function main(): Promise<void> {
       name: p.name,
       description: p.description,
       price: p.price,
+      type: p.type,
       category: p.category,
       imageUrl: p.image_url,
       modelUrl: p.model_url,

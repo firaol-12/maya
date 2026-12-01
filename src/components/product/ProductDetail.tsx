@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/hooks/use-cart";
 import type { Product } from "@/types/product";
+import { resolveProductType } from "@/lib/product-type";
 import { cn } from "@/lib/utils";
+import { PRODUCT_FEATURES, PRODUCT_NOUN } from "@/constants";
 import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductViewerPanel } from "@/components/product/ProductViewerPanel";
@@ -48,7 +50,7 @@ export function ProductDetail({ product }: ProductDetailProps): React.JSX.Elemen
         <div className="flex flex-col gap-6 lg:py-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-widest text-brand-400 dark:text-brand-400">
-              {product.category}
+              {product.category.replace("-", " ")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-50 mt-1">
               {product.name}
@@ -75,12 +77,12 @@ export function ProductDetail({ product }: ProductDetailProps): React.JSX.Elemen
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">About this frame</h2>
+            <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">About this {PRODUCT_NOUN[resolveProductType(product)]}</h2>
             <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">{product.description}</p>
           </div>
 
           <ul className="flex flex-col gap-2" aria-label="Product features">
-            {["UV400 Protection", "Lightweight Frame", "Scratch-resistant Lenses", "Adjustable Nose Pads"].map((f) => (
+            {PRODUCT_FEATURES[resolveProductType(product)].map((f) => (
               <li key={f} className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
                 <span className="w-4 h-4 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-300 flex items-center justify-center text-xs font-bold flex-shrink-0" aria-hidden="true">✓</span>
                 {f}

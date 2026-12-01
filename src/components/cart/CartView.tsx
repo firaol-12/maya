@@ -15,13 +15,13 @@ export function CartView(): React.JSX.Element {
         <span className="text-6xl" aria-hidden="true">🛒</span>
         <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-100">Your cart is empty</h2>
         <p className="text-neutral-500 dark:text-neutral-400 text-sm max-w-xs">
-          Looks like you haven&apos;t added any glasses yet. Find a pair that fits your style.
+          Looks like you haven&apos;t added anything yet. Find something that fits your style.
         </p>
         <Link
           href="/"
           className="mt-2 bg-brand-500 text-white font-semibold px-6 py-3 rounded-full hover:bg-brand-600 active:scale-95 transition-all"
         >
-          Browse Glasses
+          Browse the Shop
         </Link>
       </div>
     );

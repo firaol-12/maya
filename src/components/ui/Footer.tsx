@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PRODUCT_TYPES } from "@/constants";
 
 export function Footer(): React.JSX.Element {
   return (
@@ -19,7 +20,7 @@ export function Footer(): React.JSX.Element {
               />
             </Link>
             <p className="mt-3 text-sm text-blue-100 leading-relaxed max-w-xs">
-              See it on you before you buy it. Virtual try-on glasses powered by your browser — no uploads, no installs.
+              See it on you before you buy it. Virtual try-on for glasses, hats, necklaces and earrings, powered by your browser — no uploads, no installs.
             </p>
           </div>
 
@@ -27,8 +28,8 @@ export function Footer(): React.JSX.Element {
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-blue-200 mb-4">Shop</h3>
             <ul className="space-y-2 text-sm text-blue-100">
-              {["Sunglasses", "Reading Glasses", "Blue-light", "Sport"].map((l) => (
-                <li key={l}><Link href="/#shop" className="hover:text-white transition-colors">{l}</Link></li>
+              {PRODUCT_TYPES.map((t) => (
+                <li key={t.value}><Link href={`/?type=${t.value}#shop`} className="hover:text-white transition-colors">{t.label}</Link></li>
               ))}
             </ul>
           </div>

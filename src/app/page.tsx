@@ -1,7 +1,6 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Hero } from "@/components/catalog/Hero";
-import { FeaturedCollections } from "@/components/catalog/FeaturedCollections";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { getProducts } from "@/lib/products";
 
@@ -15,8 +14,9 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   return (
     <>
       <Hero products={products} />
-      <FeaturedCollections />
-      <ProductGrid products={products} />
+      <Suspense fallback={<div className="min-h-[40rem]" aria-hidden="true" />}>
+        <ProductGrid products={products} />
+      </Suspense>
     </>
   );
 }

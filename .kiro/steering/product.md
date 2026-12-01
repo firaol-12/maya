@@ -30,9 +30,9 @@ The "Frankenstein" concept combines four normally separate domains into one cohe
 
 ## MVP Scope (Kiroween 2026)
 
-The MVP focuses on a single product type: **glasses**.
+The catalog covers four product types: **glasses, hats, necklaces and earrings**. Each product has a `type` and a style `category` (for example `hat` / `fedora`). Glasses remain the primary try-on target.
 
-- Virtual try-on for glasses (face landmark → frame overlay)
+- Virtual try-on (face landmark → overlay); glasses first, then hats, earrings and necklaces
 - Product catalog page
 - Product detail page with 3D viewer + try-on button
 - Simple cart
@@ -40,7 +40,7 @@ The MVP focuses on a single product type: **glasses**.
 
 ## Non-Goals (MVP)
 
-- Multiple product categories beyond glasses
+- Product types beyond glasses, hats, necklaces and earrings
 - Native mobile app (web only)
 - Uploading or storing webcam footage — all face tracking runs entirely in the browser
 - Full payment processing (cart is sufficient for the demo)

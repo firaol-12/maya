@@ -11,11 +11,11 @@ interface TryOnModalProps {
 
 const STATUS_MESSAGE: Record<"requesting" | "denied" | "unavailable", string> = {
   requesting: "Starting your camera…",
-  denied: "Camera access was blocked. Allow it in your browser settings to try frames on.",
+  denied: "Camera access was blocked. Allow it in your browser settings to try this on.",
   unavailable: "No camera was found, or this browser can't open it. You can still use the 3D viewer.",
 };
 
-/** Full-screen webcam view. Face tracking and the frame overlay are added on top of this feed. */
+/** Full-screen webcam view. Face tracking and the product overlay are added on top of this feed. */
 export function TryOnModal({ product, onClose }: TryOnModalProps): React.JSX.Element {
   const { videoRef, status } = useCamera();
 

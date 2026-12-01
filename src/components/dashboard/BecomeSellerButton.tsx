@@ -22,6 +22,7 @@ export function BecomeSellerButton(): React.JSX.Element {
       setError("Could not update your account. Try again.");
       return;
     }
+    router.push("/dashboard");
     router.refresh();
   }
 

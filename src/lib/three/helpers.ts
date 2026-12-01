@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { ProductCategory } from "@/types/product";
+import type { GlassesCategory, ProductCategory } from "@/types/product";
 
 export type LensKind = "round" | "square" | "aviator" | "cat-eye" | "wide";
 
@@ -11,7 +11,7 @@ export interface GlassesStyle {
 }
 
 /** Procedural glasses look used when a product has no .glb model yet. */
-export const GLASSES_STYLES: Record<ProductCategory, GlassesStyle> = {
+export const GLASSES_STYLES: Record<GlassesCategory, GlassesStyle> = {
   sunglasses: { lens: "aviator", frameColor: "#c8a24a", lensColor: "#1d2b44", lensOpacity: 0.8 },
   aviator: { lens: "aviator", frameColor: "#b9bcc4", lensColor: "#1560f5", lensOpacity: 0.55 },
   round: { lens: "round", frameColor: "#1f2937", lensColor: "#9fc1ff", lensOpacity: 0.3 },
@@ -20,6 +20,20 @@ export const GLASSES_STYLES: Record<ProductCategory, GlassesStyle> = {
   sport: { lens: "wide", frameColor: "#111827", lensColor: "#ff9a3c", lensOpacity: 0.55 },
   reading: { lens: "square", frameColor: "#6b4f3a", lensColor: "#e6f0ff", lensOpacity: 0.2 },
   bluelight: { lens: "round", frameColor: "#1150d4", lensColor: "#93c5fd", lensOpacity: 0.35 },
+};
+
+/** Placeholder colors for non-glasses products without a .glb model. */
+export const ACCESSORY_COLORS: Partial<Record<ProductCategory, string>> = {
+  cap: "#1560f5",
+  fedora: "#7a5a3a",
+  beanie: "#e5484d",
+  bucket: "#b9a98a",
+  pendant: "#c8a24a",
+  chain: "#c8a24a",
+  choker: "#1f2937",
+  stud: "#c8a24a",
+  hoop: "#c8a24a",
+  drop: "#9fc1ff",
 };
 
 /** Closed 2D outline of one lens, centered on the origin. `scale` shrinks it for the inner opening. */

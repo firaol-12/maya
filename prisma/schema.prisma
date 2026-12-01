@@ -7,6 +7,26 @@ datasource db {
   provider = "postgresql"
 }
 
+enum OrderStatus {
+  pending
+  paid
+  shipped
+  delivered
+  cancelled
+  refunded
+}
+
+enum AdKind {
+  inner
+  outer
+}
+
+enum EventType {
+  view
+  try_on
+  add_to_cart
+}
+
 enum Role {
   shopper
   seller
@@ -15,17 +35,19 @@ enum Role {
 // ---- Better Auth tables ----
 
 model User {
-  id            String    @id
+  id            String       @id
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String       @unique
+  emailVerified Boolean      @default(false)
   image         String?
-  role          Role      @default(shopper)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  role          Role         @default(shopper)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   sessions      Session[]
   accounts      Account[]
   products      Product[]
+  campaigns     AdCampaign[]
+  orders        Order[]
 
   @@map("user")
 }
@@ -80,19 +102,104 @@ model Verification {
 // ---- Maya domain tables ----
 
 model Product {
-  id          String   @id @default(uuid())
-  slug        String   @unique
+  id          String         @id @default(uuid())
+  slug        String         @unique
   name        String
-  description String   @default("")
-  price       Decimal  @db.Decimal(10, 2)
+  description String         @default("")
+  price       Decimal        @db.Decimal(10, 2)
+  type        String         @default("glasses")
   category    String
-  imageUrl    String   @default("") @map("image_url")
-  modelUrl    String?  @map("model_url")
-  createdAt   DateTime @default(now()) @map("created_at")
-  sellerId    String?  @map("seller_id")
-  seller      User?    @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  imageUrl    String         @default("") @map("image_url")
+  modelUrl    String?        @map("model_url")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  stock       Int            @default(0)
+  sellerId    String?        @map("seller_id")
+  seller      User?          @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  orderItems  OrderItem[]
+  events      ProductEvent[]
 
+  @@index([type])
   @@index([category])
   @@index([sellerId])
   @@map("products")
+}
+
+// ---- Orders and analytics ----
+
+model Order {
+  id         String      @id @default(uuid())
+  number     Int         @unique @default(autoincrement())
+  buyerId    String?     @map("buyer_id")
+  buyer      User?       @relation(fields: [buyerId], references: [id], onDelete: SetNull)
+  buyerName  String      @map("buyer_name")
+  status     OrderStatus @default(pending)
+  total      Decimal     @db.Decimal(10, 2)
+  triedOn    Boolean     @default(false) @map("tried_on")
+  campaignId String?     @map("campaign_id")
+  campaign   AdCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  createdAt  DateTime    @default(now()) @map("created_at")
+  items      OrderItem[]
+
+  @@index([createdAt])
+  @@index([campaignId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String  @map("order_id")
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity  Int
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+// Anonymous behaviour events. anon_session_id is a random ID, never personal data.
+model ProductEvent {
+  id            Int         @id @default(autoincrement())
+  productId     String      @map("product_id")
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  campaignId    String?     @map("campaign_id")
+  campaign      AdCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  type          EventType
+  anonSessionId String      @map("anon_session_id")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@index([productId, type, createdAt])
+  @@index([campaignId])
+  @@map("product_events")
+}
+
+model AdCampaign {
+  id        String         @id @default(uuid())
+  sellerId  String         @map("seller_id")
+  seller    User           @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  name      String
+  kind      AdKind
+  platform  String
+  code      String         @unique
+  createdAt DateTime       @default(now()) @map("created_at")
+  stats     AdDailyStat[]
+  events    ProductEvent[]
+  orders    Order[]
+
+  @@index([sellerId])
+  @@map("ad_campaigns")
+}
+
+model AdDailyStat {
+  campaignId  String     @map("campaign_id")
+  campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  date        DateTime   @db.Date
+  impressions Int        @default(0)
+  clicks      Int        @default(0)
+  spend       Decimal    @default(0) @db.Decimal(10, 2)
+
+  @@id([campaignId, date])
+  @@map("ad_daily_stats")
 }

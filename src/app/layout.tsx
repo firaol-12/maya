@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Maya",
   },
   description:
-    "Virtual try-on glasses powered by your browser. See it on you before you buy it.",
+    "Virtual try-on for glasses, hats, necklaces and earrings, powered by your browser. See it on you before you buy it.",
   icons: {
     icon: "/brand/maya-favicon.svg",
   },

@@ -1,5 +1,6 @@
 import type { Product, ProductCategory } from "@/types/product";
 import { cacheLife, cacheTag } from "next/cache";
+import { resolveProductType } from "@/lib/product-type";
 import { db } from "@/lib/db";
 import { MOCK_PRODUCTS } from "./mock-data";
 
@@ -9,6 +10,7 @@ interface ProductRow {
   name: string;
   description: string;
   price: { toNumber(): number };
+  type: string;
   category: string;
   imageUrl: string;
   modelUrl: string | null;
@@ -22,6 +24,7 @@ function toProduct(row: ProductRow): Product {
     name: row.name,
     description: row.description,
     price: row.price.toNumber(),
+    type: resolveProductType({ type: row.type, category: row.category as ProductCategory }),
     category: row.category as ProductCategory,
     image_url: row.imageUrl,
     model_url: row.modelUrl,

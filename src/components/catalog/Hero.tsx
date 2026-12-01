@@ -133,7 +133,7 @@ export function Hero({ products }: HeroProps): React.JSX.Element {
               <span className="flex size-12 items-center justify-center rounded-full bg-card text-foreground shadow-lg transition-transform group-hover:scale-105">
                 <Play className="size-4 fill-current" />
               </span>
-              <span className="font-serif text-sm font-semibold text-foreground underline underline-offset-4">Browse Frames</span>
+              <span className="font-serif text-sm font-semibold text-foreground underline underline-offset-4">Browse Collection</span>
             </Link>
           </div>
 

@@ -27,3 +27,10 @@ export async function requireUser(): Promise<SessionUser> {
 export function hasRole(user: SessionUser, role: UserRole): boolean {
   return user.role === role;
 }
+
+/** Seller-only pages. Signed-out users go to sign-in, shoppers go to the upgrade page. */
+export async function requireSeller(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (user.role !== "seller") redirect("/become-seller");
+  return user;
+}
