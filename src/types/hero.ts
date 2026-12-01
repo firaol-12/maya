@@ -1,3 +1,5 @@
+import type { ProductType } from "@/types/product";
+
 export interface HeroSlide {
   id: string;
   eyebrow: string;
@@ -8,4 +10,6 @@ export interface HeroSlide {
   image: { src: string; width: number; height: number; alt: string };
   /** Full Tailwind class string for the colored panel behind the model. */
   panelClass: string;
+  /** Product types whose items appear as tags on the model. Omit to show any. */
+  tagTypes?: readonly ProductType[];
 }

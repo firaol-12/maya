@@ -7,7 +7,9 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Camera,
   Flame,
+  Gem,
   Glasses,
   Heart,
   Play,
@@ -19,14 +21,15 @@ import type { LucideIcon } from "lucide-react";
 import { HERO_AUTOPLAY_MS, HERO_SLIDES } from "@/constants/hero";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { resolveProductType } from "@/lib/product-type";
 import type { Product } from "@/types/product";
 
 /** Two floating icon tiles per slide, like the sticker cards around the model. */
 const FLOAT_ICONS: readonly (readonly [LucideIcon, LucideIcon])[] = [
-  [Glasses, Sparkles],
-  [Sun, Heart],
-  [Sparkles, Glasses],
-  [Heart, Sun],
+  [Gem, Sparkles],
+  [Glasses, Sun],
+  [Heart, Sparkles],
+  [Camera, Heart],
 ];
 
 interface HeroProps {
@@ -47,8 +50,12 @@ export function Hero({ products }: HeroProps): React.JSX.Element {
 
   const go = useCallback((next: number): void => setIndex((next + total) % total), [total]);
 
-  // Two products from the catalog appear as glass tags on the model.
-  const tags = products.length > 0 ? [products[(index * 2) % products.length], products[(index * 2 + 1) % products.length]] : [];
+  // Two products that match the slide appear as glass tags on the model.
+  const matching = slide.tagTypes
+    ? products.filter((p) => slide.tagTypes?.includes(resolveProductType(p)))
+    : products;
+  const pool = matching.length >= 2 ? matching : products;
+  const tags = pool.length > 0 ? [pool[index % pool.length], pool[(index + 1) % pool.length]] : [];
 
   // Autoplay. Restarts after every slide change, so manual navigation resets the timer.
   useEffect(() => {
