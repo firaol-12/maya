@@ -3,21 +3,25 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Megaphone, Package, ScanFace, ShoppingBag, Store } from "lucide-react";
+import { BarChart3, Megaphone, Package, PackagePlus, ScanFace, ShoppingBag, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/dashboard", label: "Overview", icon: BarChart3 },
   { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag },
   { href: "/dashboard/products", label: "Products", icon: Package },
+  { href: "/dashboard/products/new", label: "Add product", icon: PackagePlus },
   { href: "/dashboard/try-ons", label: "Try-on insights", icon: ScanFace },
   { href: "/dashboard/ads", label: "Ads & attribution", icon: Megaphone },
 ] as const;
 
 export function DashboardSidebar(): React.JSX.Element {
   const pathname = usePathname();
-  const isActive = (href: string): boolean =>
-    href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+  // Highlight only the most specific match, so "Add product" doesn't also light up "Products".
+  const activeHref = ITEMS.map((i) => i.href)
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  const isActive = (href: string): boolean => href === activeHref;
 
   return (
     <>

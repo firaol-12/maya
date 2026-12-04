@@ -115,7 +115,7 @@ export default async function TryOnsPage({
                 <tr key={p.id}>
                   <Td>
                     <span className="flex items-center gap-3">
-                      <Image src={p.imageUrl} alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg bg-brand-50 object-contain dark:bg-neutral-800" />
+                      <Image src={p.imageUrl} alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg bg-brand-50 object-cover dark:bg-neutral-800" />
                       <span className="font-semibold">{p.name}</span>
                     </span>
                   </Td>

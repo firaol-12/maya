@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Boxes, DollarSign, Package, TriangleAlert } from "lucide-react";
+import { Boxes, CircleCheck, DollarSign, Package, Plus, TriangleAlert } from "lucide-react";
 import { requireSeller } from "@/lib/session";
 import { parseRange } from "@/lib/dashboard/range";
 import { getProductStats } from "@/lib/dashboard/queries";
@@ -15,6 +15,7 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { DashCard } from "@/components/dashboard/DashCard";
 import { DataTable, Td, Th } from "@/components/dashboard/DataTable";
 import { BarList } from "@/components/dashboard/charts/BarList";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -35,10 +36,12 @@ function StockBadge({ stock }: { stock: number }): React.JSX.Element {
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string }>;
+  searchParams: Promise<{ range?: string; created?: string }>;
 }): Promise<React.JSX.Element> {
   const user = await requireSeller();
-  const range = parseRange((await searchParams).range);
+  const params = await searchParams;
+  const range = parseRange(params.range);
+  const created = params.created;
   const products = await getProductStats(user.id, range.from, range.to);
 
   const typeLabel = (v: string): string => PRODUCT_TYPES.find((t) => t.value === v)?.label ?? v;
@@ -56,8 +59,27 @@ export default async function ProductsPage({
       <PageHeader
         title="Products"
         description="Sales, attention and stock for every item in your catalog."
-        action={<RangeSelector active={range.days} />}
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            <RangeSelector active={range.days} />
+            <Button asChild>
+              <Link href="/dashboard/products/new">
+                <Plus />
+                Add product
+              </Link>
+            </Button>
+          </div>
+        }
       />
+      {created && (
+        <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-brand-200 bg-brand-50 px-4 py-3 text-sm">
+          <CircleCheck className="size-4 shrink-0 text-brand-500" aria-hidden="true" />
+          <span className="font-semibold">Your product is live in the shop.</span>
+          <Link href={`/products/${encodeURIComponent(created)}`} className="font-semibold text-brand-600 underline underline-offset-4">
+            View product page
+          </Link>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Products" value={formatInteger(products.length)} icon={<Package />} />
@@ -108,7 +130,7 @@ export default async function ProductsPage({
                 <tr key={p.id}>
                   <Td>
                     <Link href={`/products/${p.slug}`} className="flex items-center gap-3 hover:text-brand-500">
-                      <Image src={p.imageUrl} alt="" width={44} height={44} className="size-11 shrink-0 rounded-lg bg-brand-50 object-contain dark:bg-neutral-800" />
+                      <Image src={p.imageUrl} alt="" width={44} height={44} className="size-11 shrink-0 rounded-lg bg-brand-50 object-cover dark:bg-neutral-800" />
                       <span>
                         <span className="block font-semibold">{p.name}</span>
                         <span className="block text-xs capitalize text-neutral-500">{typeLabel(p.type)} · {p.category.replace("-", " ")}</span>

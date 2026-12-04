@@ -233,7 +233,7 @@ export default async function DashboardOverviewPage({
             <ul className="grid gap-3">
               {lowStock.map((p) => (
                 <li key={p.id} className="flex items-center gap-3">
-                  <Image src={p.imageUrl} alt="" width={40} height={40} className="size-10 rounded-lg bg-brand-50 object-contain dark:bg-neutral-800" />
+                  <Image src={p.imageUrl} alt="" width={40} height={40} className="size-10 rounded-lg bg-brand-50 object-cover dark:bg-neutral-800" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{p.name}</p>
                     <p className="text-xs text-neutral-500">{p.stock === 0 ? "Out of stock" : `${p.stock} left`}</p>

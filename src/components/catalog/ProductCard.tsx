@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 
-import Image from "next/image";
+import { ProductPhoto } from "@/components/ui/ProductPhoto";
 import Link from "next/link";
 import { useCart } from "@/hooks/use-cart";
 import type { Product } from "@/types/product";
@@ -34,15 +34,13 @@ export function ProductCard({ product }: ProductCardProps): React.JSX.Element {
       >
         <Link
           href={`/products/${product.slug}`}
-          className="block h-full w-full"
+          className="relative block h-full w-full"
           aria-label={`View ${product.name}`}
         >
-          <Image
+          <ProductPhoto
             src={product.image_url}
             alt={product.name}
-            width={300}
-            height={300}
-            className="w-full h-full object-contain p-4"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
           />
         </Link>
         {hovering && <ProductHoverPreview product={product} />}

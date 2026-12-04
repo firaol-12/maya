@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
 
-import Image from "next/image";
 import Link from "next/link";
+import { ProductPhoto } from "@/components/ui/ProductPhoto";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils";
 
@@ -44,14 +44,8 @@ export function CartView(): React.JSX.Element {
               key={product.id}
               className="flex gap-4 bg-card border border-neutral-100 dark:border-neutral-700 rounded-2xl p-4 shadow-sm"
             >
-              <Link href={`/products/${product.slug}`} className="flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-brand-50 dark:bg-neutral-900">
-                <Image
-                  src={product.image_url}
-                  alt={product.name}
-                  width={80}
-                  height={80}
-                  className="w-full h-full object-contain p-2"
-                />
+              <Link href={`/products/${product.slug}`} className="relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-brand-50 dark:bg-neutral-900">
+                <ProductPhoto src={product.image_url} alt={product.name} sizes="80px" padding="thumb" />
               </Link>
 
               <div className="flex-1 min-w-0">
