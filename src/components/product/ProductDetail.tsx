@@ -2,6 +2,7 @@
 import React from "react";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useCart } from "@/hooks/use-cart";
 import type { Product } from "@/types/product";
@@ -11,7 +12,12 @@ import { PRODUCT_FEATURES, PRODUCT_NOUN } from "@/constants";
 import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductViewerPanel } from "@/components/product/ProductViewerPanel";
-import { TryOnModal } from "@/components/tryon/TryOnModal";
+import { MayaLoader } from "@/components/ui/MayaLoader";
+// Camera, MediaPipe and 3D code only download when the shopper opens the try-on.
+const TryOnModal = dynamic(() => import("@/components/tryon/TryOnModal").then((m) => m.TryOnModal), {
+  ssr: false,
+  loading: () => <MayaLoader variant="fullscreen" label="Starting virtual try-on…" />,
+});
 
 interface ProductDetailProps {
   product: Product;

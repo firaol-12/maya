@@ -14,6 +14,8 @@ import type { GlassesCategory, Product } from "@/types/product";
 
 interface ProductModelProps {
   product: Product;
+  /** Earrings only: render one earring instead of the pair (used by the try-on, which draws one per ear). */
+  single?: boolean;
 }
 
 function ProceduralGlasses({ product }: ProductModelProps): React.JSX.Element {
@@ -170,12 +172,12 @@ function ProceduralNecklace({ product }: ProductModelProps): React.JSX.Element {
   );
 }
 
-function ProceduralEarrings({ product }: ProductModelProps): React.JSX.Element {
+function ProceduralEarrings({ product, single }: ProductModelProps): React.JSX.Element {
   const color = accessoryColor(product);
   const metal = <meshStandardMaterial color={color} metalness={0.9} roughness={0.25} />;
   return (
     <group>
-      {[-1, 1].map((side) => (
+      {(single ? [0] : [-1, 1]).map((side) => (
         <group key={side} position={[side * 0.55, 0.1, 0]}>
           {product.category === "hoop" && (
             <mesh>
@@ -226,7 +228,7 @@ function GlbModel({ url }: { url: string }): React.JSX.Element {
   );
 }
 
-export function ProductModel({ product }: ProductModelProps): React.JSX.Element {
+export function ProductModel({ product, single = false }: ProductModelProps): React.JSX.Element {
   if (product.model_url) return <GlbModel url={product.model_url} />;
   switch (resolveProductType(product)) {
     case "hat":
@@ -234,7 +236,7 @@ export function ProductModel({ product }: ProductModelProps): React.JSX.Element 
     case "necklace":
       return <ProceduralNecklace product={product} />;
     case "earrings":
-      return <ProceduralEarrings product={product} />;
+      return <ProceduralEarrings product={product} single={single} />;
     default:
       return <ProceduralGlasses product={product} />;
   }

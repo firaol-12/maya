@@ -117,3 +117,24 @@ export function fitObject(object: THREE.Object3D, target = 2): { scale: number; 
   const scale = target / longest;
   return { scale, offset: center.multiplyScalar(-scale) };
 }
+
+/**
+ * Bounding box of every mesh under `root`, in `root`'s local space (parent transforms are ignored).
+ * Returns an empty box when no geometry is mounted yet.
+ */
+export function localBounds(root: THREE.Object3D, out = new THREE.Box3()): THREE.Box3 {
+  out.makeEmpty();
+  root.updateWorldMatrix(true, true);
+  const toLocal = root.matrixWorld.clone().invert();
+  const relative = new THREE.Matrix4();
+  const part = new THREE.Box3();
+  root.traverse((child) => {
+    if (!(child instanceof THREE.Mesh) || !child.geometry) return;
+    const geometry = child.geometry as THREE.BufferGeometry;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    if (!geometry.boundingBox) return;
+    part.copy(geometry.boundingBox).applyMatrix4(relative.multiplyMatrices(toLocal, child.matrixWorld));
+    out.union(part);
+  });
+  return out;
+}
