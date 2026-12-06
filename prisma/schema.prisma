@@ -138,6 +138,8 @@ model Order {
   campaignId String?     @map("campaign_id")
   campaign   AdCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   createdAt  DateTime    @default(now()) @map("created_at")
+  /// Payment provider reference (Stripe Checkout Session id). Unique, so a payment is never saved twice.
+  paymentRef String?     @unique @map("payment_ref")
   items      OrderItem[]
 
   @@index([createdAt])

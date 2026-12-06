@@ -1,13 +1,36 @@
 "use client";
-import React from "react";
-
+import React, { useState, useTransition } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { CircleAlert, Lock } from "lucide-react";
+import { startCheckout } from "@/app/cart/actions";
+import { MayaLoader } from "@/components/ui/MayaLoader";
 import { ProductPhoto } from "@/components/ui/ProductPhoto";
+import { STRIPE_TEST_CARD, TAX_RATE } from "@/constants/checkout";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils";
 
 export function CartView(): React.JSX.Element {
   const { items, removeItem, updateQuantity, totalItems, totalPrice } = useCart();
+  const canceled = useSearchParams().get("checkout") === "canceled";
+  const [error, setError] = useState<string | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const tax = Math.round(totalPrice * 100 * TAX_RATE) / 100;
+
+  // Only ids and quantities are sent; the server reads prices and stock from the database.
+  const handleCheckout = (): void => {
+    setError(null);
+    startTransition(async () => {
+      const result = await startCheckout(items.map((i) => ({ productId: i.product.id, quantity: i.quantity })));
+      if (result.ok) {
+        setRedirecting(true);
+        window.location.assign(result.url);
+      } else {
+        setError(result.error);
+      }
+    });
+  };
 
   if (items.length === 0) {
     return (
@@ -119,26 +142,42 @@ export function CartView(): React.JSX.Element {
               </div>
               <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                 <dt>Tax (est.)</dt>
-                <dd className="font-medium text-neutral-800 dark:text-neutral-200">${(totalPrice * 0.08).toFixed(2)}</dd>
+                <dd className="font-medium text-neutral-800 dark:text-neutral-200">${tax.toFixed(2)}</dd>
               </div>
               <div className="border-t border-neutral-100 dark:border-neutral-700 pt-3 flex justify-between font-bold text-base text-foreground">
                 <dt>Total</dt>
-                <dd>${(totalPrice * 1.08).toFixed(2)}</dd>
+                <dd>${(totalPrice + tax).toFixed(2)}</dd>
               </div>
             </dl>
 
+            {canceled && !error && (
+              <p role="status" className="mt-5 rounded-xl bg-brand-50 px-3 py-2 text-xs text-brand-700">
+                Checkout was canceled. Your cart is saved, so you can try again.
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="mt-5 flex gap-2 rounded-xl border border-destructive/30 px-3 py-2 text-xs">
+                <CircleAlert className="size-4 shrink-0 text-destructive" aria-hidden="true" />
+                {error}
+              </p>
+            )}
+
             <button
+              type="button"
+              onClick={handleCheckout}
+              disabled={pending || redirecting}
               className={cn(
-                "mt-6 w-full bg-brand-500 text-white font-semibold py-3 rounded-full",
-                "hover:bg-brand-600 active:scale-95 transition-all shadow-sm"
+                "mt-6 flex w-full items-center justify-center gap-2 bg-brand-500 text-white font-semibold py-3 rounded-full",
+                "hover:bg-brand-600 active:scale-95 transition-all shadow-sm disabled:opacity-60"
               )}
-              aria-label="Proceed to checkout"
             >
-              Checkout
+              <Lock className="size-4" aria-hidden="true" />
+              {pending || redirecting ? "Opening Stripe…" : "Pay with Stripe"}
             </button>
 
             <p className="text-xs text-neutral-400 dark:text-neutral-500 text-center mt-3">
-              Payments coming soon. This is an MVP demo.
+              Demo store in Stripe test mode. No real money is charged. Pay with test card {STRIPE_TEST_CARD}, any future
+              date and any CVC.
             </p>
 
             <Link
@@ -150,6 +189,7 @@ export function CartView(): React.JSX.Element {
           </div>
         </aside>
       </div>
+      {(pending || redirecting) && <MayaLoader variant="fullscreen" label="Opening secure Stripe checkout…" />}
     </div>
   );
 }
