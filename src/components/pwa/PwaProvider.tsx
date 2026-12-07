@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Download, RefreshCw, Share, WifiOff, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { INSTALL_DISMISSED_KEY, INSTALL_DISMISS_MS, SERVICE_WORKER_URL } from "@/constants/pwa";
 
 /** Chrome/Edge/Android event that lets the page show its own "Install" button. Not in the DOM typings. */
@@ -32,8 +33,9 @@ function recentlyDismissed(): boolean {
   }
 }
 
-const BANNER =
-  "pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-brand-200 bg-white px-4 py-3 text-sm text-neutral-800 shadow-lg";
+/** Small floating pill: glassy white, slides up from the bottom. */
+const PILL =
+  "pointer-events-auto flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border border-white/60 bg-white/85 px-3 py-2 text-xs font-medium text-neutral-800 shadow-[0_8px_30px_rgb(0_0_0/0.12)] ring-1 ring-black/5 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300";
 
 /**
  * PWA features for the whole app: registers the service worker, offers an "Install Maya" banner
@@ -135,22 +137,22 @@ export function PwaProvider(): React.JSX.Element | null {
   if (!showInstall && !waitingWorker && !offline) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-end sm:p-5">
       {offline && (
-        <div role="status" className={BANNER}>
-          <WifiOff className="size-4 shrink-0 text-brand-500" aria-hidden="true" />
-          <span className="flex-1">You&apos;re offline. Recently viewed pages and your cart still work.</span>
+        <div role="status" className={PILL}>
+          <WifiOff className="size-3.5 shrink-0 text-brand-500" aria-hidden="true" />
+          <span>You&apos;re offline</span>
         </div>
       )}
 
       {waitingWorker && (
-        <div role="status" className={BANNER}>
-          <RefreshCw className="size-4 shrink-0 text-brand-500" aria-hidden="true" />
-          <span className="flex-1">A new version of Maya is ready.</span>
+        <div role="status" className={PILL}>
+          <RefreshCw className="size-3.5 shrink-0 text-brand-500" aria-hidden="true" />
+          <span>New version ready</span>
           <button
             type="button"
             onClick={() => waitingWorker.postMessage({ type: "SKIP_WAITING" })}
-            className="rounded-full bg-brand-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-600"
+            className="ml-1 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-brand-600"
           >
             Refresh
           </button>
@@ -158,24 +160,25 @@ export function PwaProvider(): React.JSX.Element | null {
       )}
 
       {showInstall && !waitingWorker && (
-        <div role="dialog" aria-label="Install Maya" className={BANNER}>
-          <Image src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">Install Maya</p>
-            {installEvent ? (
-              <p className="text-xs text-neutral-500">Open it from your home screen like an app.</p>
-            ) : (
-              <p className="text-xs text-neutral-500">
-                Tap <Share className="inline size-3.5 align-text-bottom" aria-label="Share" /> then
-                &ldquo;Add to Home Screen&rdquo;.
-              </p>
-            )}
-          </div>
+        <div role="dialog" aria-label="Install the Maya app" className={cn(PILL, "py-1.5 pl-1.5 pr-1.5")}>
+          <Image src="/icons/icon-192.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-full" />
+          <p className="min-w-0 leading-tight">
+            <span className="block text-xs font-semibold text-neutral-900">Get the Maya app</span>
+            <span className="block text-[11px] text-neutral-500">
+              {installEvent ? (
+                "Faster try-ons, works offline"
+              ) : (
+                <>
+                  Tap <Share className="inline size-3 align-[-2px]" aria-label="Share" /> then &ldquo;Add to Home Screen&rdquo;
+                </>
+              )}
+            </span>
+          </p>
           {installEvent && (
             <button
               type="button"
               onClick={() => void install()}
-              className="flex items-center gap-1.5 rounded-full bg-brand-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-600"
+              className="ml-1 flex shrink-0 items-center gap-1 rounded-full bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-brand-600"
             >
               <Download className="size-3.5" aria-hidden="true" />
               Install
@@ -184,10 +187,10 @@ export function PwaProvider(): React.JSX.Element | null {
           <button
             type="button"
             onClick={dismissInstall}
-            aria-label="Dismiss"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-brand-50"
+            aria-label="Not now"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-3.5" aria-hidden="true" />
           </button>
         </div>
       )}

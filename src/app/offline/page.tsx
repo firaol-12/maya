@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function OfflinePage(): React.JSX.Element {
   return (
     <div className="flex flex-col items-center justify-center gap-5 px-4 py-24 text-center">
-      <Image src="/icons/icon-192.png" alt="Maya" width={88} height={88} className="rounded-[1.25rem] shadow-sm" priority />
+      <Image src="/icons/icon-192.png" alt="Maya" width={88} height={88} className="rounded-full shadow-sm" priority />
       <span className="flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-500">
         <WifiOff className="size-6" aria-hidden="true" />
       </span>

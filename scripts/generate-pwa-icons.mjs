@@ -13,18 +13,32 @@ const MARK = path.join("public", "brand", "maya_white_transparent.svg");
 const OUT = path.join("public", "icons");
 
 /**
- * `markRatio` is the mark's height as a share of the icon. Maskable icons keep the mark inside
- * the central 80% safe zone, because Android crops them to circles, squircles and so on.
+ * `markRatio` is the mark's size as a share of the icon.
+ * `shape`:
+ *  - "circle": coral circle on a transparent background (app icon, favicon, install banner)
+ *  - "square": full coral square. Used where the system cuts its own shape and transparency
+ *    would show as black: Android maskable icons (cropped to a circle on most phones) and the
+ *    iPhone home screen icon. Maskable icons keep the mark inside the central 80% safe zone.
+ *  - "none": transparent background (notification badge)
  */
 const ICONS = [
-  { file: "icon-192.png", size: 192, markRatio: 0.62 },
-  { file: "icon-512.png", size: 512, markRatio: 0.62 },
-  { file: "maskable-192.png", size: 192, markRatio: 0.48 },
-  { file: "maskable-512.png", size: 512, markRatio: 0.48 },
-  { file: "apple-touch-icon.png", size: 180, markRatio: 0.58 },
-  { file: "favicon-32.png", size: 32, markRatio: 0.72 },
-  { file: "badge-96.png", size: 96, markRatio: 0.7, transparent: true },
+  { file: "icon-192.png", size: 192, markRatio: 0.6, shape: "circle" },
+  { file: "icon-512.png", size: 512, markRatio: 0.6, shape: "circle" },
+  { file: "maskable-192.png", size: 192, markRatio: 0.5, shape: "square" },
+  { file: "maskable-512.png", size: 512, markRatio: 0.5, shape: "square" },
+  { file: "apple-touch-icon.png", size: 180, markRatio: 0.6, shape: "square" },
+  { file: "favicon-32.png", size: 32, markRatio: 0.66, shape: "circle" },
+  { file: "badge-96.png", size: 96, markRatio: 0.7, shape: "none" },
 ];
+
+function backgroundSvg(size, shape) {
+  if (shape === "none") return null;
+  const body =
+    shape === "circle"
+      ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${CORAL}"/>`
+      : `<rect width="${size}" height="${size}" fill="${CORAL}"/>`;
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${body}</svg>`);
+}
 
 /**
  * The traced logo SVG contains tiny stray specks around the mark. This keeps only the large shapes
@@ -95,9 +109,12 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   for (const icon of ICONS) {
     const mark = await renderMark(Math.round(icon.size * icon.markRatio));
-    const background = icon.transparent ? { r: 0, g: 0, b: 0, alpha: 0 } : CORAL;
-    await sharp({ create: { width: icon.size, height: icon.size, channels: 4, background } })
-      .composite([{ input: mark, gravity: "center" }])
+    const layers = [];
+    const background = backgroundSvg(icon.size, icon.shape);
+    if (background) layers.push({ input: background, top: 0, left: 0 });
+    layers.push({ input: mark, gravity: "center" });
+    await sharp({ create: { width: icon.size, height: icon.size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite(layers)
       .png({ compressionLevel: 9 })
       .toFile(path.join(OUT, icon.file));
     console.log(`✓ ${path.join(OUT, icon.file)} (${icon.size}×${icon.size})`);

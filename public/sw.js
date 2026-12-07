@@ -14,7 +14,7 @@
  *
  * Bump VERSION to drop every old cache on the next deploy.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `maya-static-${VERSION}`;
 const ASSET_CACHE = `maya-assets-${VERSION}`;
 const PAGE_CACHE = `maya-pages-${VERSION}`;
