@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Camera,
-  Flame,
   Gem,
   Glasses,
   Heart,
@@ -111,12 +110,9 @@ export function Hero({ products }: HeroProps): React.JSX.Element {
           </div>
 
           <h1 data-hero="text" className="font-serif text-4xl font-bold leading-[1.1] text-foreground sm:text-5xl lg:text-6xl">
-            {slide.headline.map((line, i) => (
+            {slide.headline.map((line) => (
               <span key={line} className="block">
                 {line}
-                {i === slide.headline.length - 1 && (
-                  <Flame className="ml-2 inline size-7 -translate-y-1 fill-orange-400 text-orange-500 sm:size-9" aria-hidden="true" />
-                )}
               </span>
             ))}
           </h1>
