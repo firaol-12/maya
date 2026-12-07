@@ -31,6 +31,17 @@ export const auth = betterAuth({
       process.env.GITHUB_CLIENT_SECRET,
     ),
   },
+  account: {
+    // Signing in with Google or GitHub joins an existing account with the same email.
+    // Maya doesn't verify emails yet, so the local email is not required to be verified.
+    // Trade-off: someone who registers first with another person's email keeps password access
+    // after that person links Google/GitHub. Add email verification before real customers use this.
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google", "github"],
+      requireLocalEmailVerified: false,
+    },
+  },
   user: {
     additionalFields: {
       // Chosen at email sign-up; social sign-ups default to "shopper".
