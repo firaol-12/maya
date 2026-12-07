@@ -1,11 +1,13 @@
 import React from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Dancing_Script, Geist, Geist_Mono, Lora } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/hooks/use-cart";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
+import { PwaProvider } from "@/components/pwa/PwaProvider";
+import { PWA_SHORT_NAME, PWA_THEME_COLOR } from "@/constants/pwa";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,9 +34,29 @@ export const metadata: Metadata = {
   },
   description:
     "Virtual try-on for glasses, hats, necklaces and earrings, powered by your browser. See it on you before you buy it.",
+  applicationName: PWA_SHORT_NAME,
+  // The manifest itself is linked automatically from src/app/manifest.ts.
   icons: {
-    icon: "/brand/maya-favicon.svg",
+    icon: [
+      { url: "/brand/maya-favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
+  appleWebApp: {
+    capable: true,
+    title: PWA_SHORT_NAME,
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  // Coral status bar and title bar when Maya runs as an installed app.
+  themeColor: PWA_THEME_COLOR,
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 // Inline script that runs before React hydration to prevent flash of wrong theme.
@@ -76,6 +98,7 @@ export default function RootLayout({
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
+            <PwaProvider />
           </CartProvider>
         </ThemeProvider>
       </body>
