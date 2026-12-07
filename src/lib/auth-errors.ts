@@ -68,7 +68,9 @@ export function oauthErrorMessage(code: string | undefined): string | null {
       return "Your Google or GitHub account didn't share an email address. Make your email visible, or use email and password.";
     case "account_not_linked":
     case "unable_to_link_account":
-      return "An account with this email already exists. Sign in with email and password instead.";
+      // Linking is allowed for everyone (see `account.accountLinking` in src/lib/auth.ts), so this only
+      // happens when saving the link fails or the deployment runs older code.
+      return "We couldn't connect your Google or GitHub account to Maya. Please try again.";
     case "oauth_provider_not_found":
       return "This sign-in option isn't set up yet. Use email and password instead.";
     case "unable_to_get_user_info":

@@ -98,9 +98,9 @@ export function AuthForm({ mode, next, initialError = null }: AuthFormProps): Re
       {error && (
         <div
           role="alert"
-          className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-destructive/30 bg-white px-4 py-3 text-sm"
+          className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
         >
-          <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
