@@ -11,7 +11,7 @@ import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils";
 
 export function CartView(): React.JSX.Element {
-  const { items, removeItem, updateQuantity, totalItems, totalPrice } = useCart();
+  const { items, ready, removeItem, updateQuantity, totalItems, totalPrice } = useCart();
   const canceled = useSearchParams().get("checkout") === "canceled";
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
@@ -31,6 +31,9 @@ export function CartView(): React.JSX.Element {
       }
     });
   };
+
+  // Don't flash "Your cart is empty" while the saved cart is loading.
+  if (!ready) return <div className="relative min-h-[24rem]"><MayaLoader label="Loading your cart…" /></div>;
 
   if (items.length === 0) {
     return (

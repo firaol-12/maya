@@ -7,6 +7,8 @@ export interface CartItem {
 
 export interface CartState {
   items: CartItem[];
+  /** False until the saved cart for the current account has been loaded. */
+  ready: boolean;
   addItem: (product: Product) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
