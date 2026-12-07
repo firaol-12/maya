@@ -4,19 +4,23 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { getSessionUser } from "@/lib/session";
 import { safeNextPath } from "@/lib/safe-redirect";
+import { oauthErrorMessage } from "@/lib/auth-errors";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 async function SignInPageContent({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }): Promise<React.JSX.Element> {
-  const next = safeNextPath((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNextPath(params.next);
+  // Set by Better Auth when a Google or GitHub sign-in fails. Only mapped messages are shown.
+  const oauthError = oauthErrorMessage(typeof params.error === "string" ? params.error : undefined);
   if (await getSessionUser()) redirect(next);
   return (
     <div className="flex justify-center px-4 py-12 sm:py-20">
-      <AuthForm mode="sign-in" next={next} />
+      <AuthForm mode="sign-in" next={next} initialError={oauthError} />
     </div>
   );
 }
@@ -24,7 +28,7 @@ async function SignInPageContent({
 export default function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }): React.JSX.Element {
   return (
     <Suspense fallback={<div className="min-h-[24rem]" />}>

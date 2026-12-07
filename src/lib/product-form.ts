@@ -1,5 +1,5 @@
 import { PRODUCT_TYPES } from "@/constants";
-import { IMAGE_UPLOAD, MODEL_UPLOAD, PRODUCT_FORM_LIMITS as L } from "@/constants/product-form";
+import { PRODUCT_FORM_LIMITS as L } from "@/constants/product-form";
 import type { ProductCategory, ProductType } from "@/types/product";
 import type { ProductFormField } from "@/types/product-form";
 
@@ -59,16 +59,6 @@ export function validateProductFields(input: ProductFieldsInput): { data: ValidP
     data: { name, description, price: Math.round(price * 100) / 100, stock, type: type.value, category: category.value },
     errors,
   };
-}
-
-/** Size checks only; the file type is checked from its bytes (see `file-signature.ts`). */
-export function checkImageSize(size: number): string | null {
-  if (size === 0) return "Add a product photo.";
-  return size > IMAGE_UPLOAD.maxBytes ? "The photo is larger than 5 MB." : null;
-}
-
-export function checkModelSize(size: number): string | null {
-  return size > MODEL_UPLOAD.maxBytes ? "The 3D model is larger than 20 MB." : null;
 }
 
 /** "Luna Hoops!" -> "luna-hoops" */

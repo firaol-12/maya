@@ -15,6 +15,7 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { DashCard } from "@/components/dashboard/DashCard";
 import { DataTable, Td, Th } from "@/components/dashboard/DataTable";
 import { BarList } from "@/components/dashboard/charts/BarList";
+import { CleanUpUploadsButton } from "@/components/dashboard/CleanUpUploadsButton";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Products" };
@@ -62,6 +63,7 @@ export default async function ProductsPage({
         action={
           <div className="flex flex-wrap items-center gap-3">
             <RangeSelector active={range.days} />
+            <CleanUpUploadsButton />
             <Button asChild>
               <Link href="/dashboard/products/new">
                 <Plus />

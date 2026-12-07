@@ -3,49 +3,87 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { authClient } from "@/lib/auth-client";
+import { NETWORK_ERROR, authErrorMessage, validateAuthFields } from "@/lib/auth-errors";
+import type { AuthFieldErrors, AuthFields } from "@/lib/auth-errors";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/auth";
 
 interface AuthFormProps {
   mode: "sign-in" | "sign-up";
   next: string;
+  /** Message for a failed Google or GitHub sign-in, from the `?error=` query parameter. */
+  initialError?: string | null;
 }
 
-const INPUT_CLASS =
-  "w-full h-11 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-4 text-sm outline-none focus:ring-[3px] focus:ring-brand-500/30";
+const inputClass = (error?: string): string =>
+  cn(
+    "w-full h-11 rounded-full border bg-white dark:bg-neutral-900 px-4 text-sm outline-none focus:ring-[3px]",
+    error
+      ? "border-destructive focus:ring-destructive/20"
+      : "border-neutral-200 dark:border-neutral-700 focus:ring-brand-500/30",
+  );
 
-export function AuthForm({ mode, next }: AuthFormProps): React.JSX.Element {
+function FieldError({ id, message }: { id: string; message?: string }): React.JSX.Element | null {
+  if (!message) return null;
+  return (
+    <p id={id} className="-mt-2 px-4 text-xs font-medium text-destructive">
+      {message}
+    </p>
+  );
+}
+
+export function AuthForm({ mode, next, initialError = null }: AuthFormProps): React.JSX.Element {
   const router = useRouter();
   const [role, setRole] = useState<UserRole>("shopper");
-  const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<AuthFields>({ name: "", email: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
+  const [error, setError] = useState<string | null>(initialError);
   const [loading, setLoading] = useState(false);
   const isSignUp = mode === "sign-up";
+  const query = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
+
+  const setField = (key: keyof AuthFields, value: string): void => {
+    setFields((f) => ({ ...f, [key]: value }));
+    // Clear a field's message as soon as the user edits it.
+    if (fieldErrors[key]) setFieldErrors((e) => ({ ...e, [key]: undefined }));
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
     setError(null);
-    setLoading(true);
-    const form = new FormData(e.currentTarget);
-    const email = String(form.get("email"));
-    const password = String(form.get("password"));
 
-    const result = isSignUp
-      ? await authClient.signUp.email({
-          name: String(form.get("name")),
-          email,
-          password,
-          role,
-        })
-      : await authClient.signIn.email({ email, password });
-
-    setLoading(false);
-    if (result.error) {
-      setError(result.error.message ?? "Something went wrong");
+    const errors = validateAuthFields(fields, mode);
+    setFieldErrors(errors);
+    const firstInvalid = (Object.keys(errors) as (keyof AuthFields)[])[0];
+    if (firstInvalid) {
+      document.getElementById(`auth-${firstInvalid}`)?.focus();
       return;
     }
+
+    setLoading(true);
+    const email = fields.email.trim();
+    try {
+      const result = isSignUp
+        ? await authClient.signUp.email({ name: fields.name.trim(), email, password: fields.password, role })
+        : await authClient.signIn.email({ email, password: fields.password });
+
+      if (result.error) {
+        setError(authErrorMessage(result.error));
+        setLoading(false);
+        return;
+      }
+    } catch {
+      // The request never reached the server (offline, DNS, blocked by an extension).
+      setError(NETWORK_ERROR);
+      setLoading(false);
+      return;
+    }
+
+    // Keep the loading state while the next page loads.
     router.push(isSignUp && role === "seller" && next === "/" ? "/dashboard" : next);
     router.refresh();
   }
@@ -57,7 +95,17 @@ export function AuthForm({ mode, next }: AuthFormProps): React.JSX.Element {
         {isSignUp ? "Join Maya to try on and sell glasses." : "Sign in to continue."}
       </p>
 
-      <form onSubmit={onSubmit} className="mt-6 grid gap-4">
+      {error && (
+        <div
+          role="alert"
+          className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-destructive/30 bg-white px-4 py-3 text-sm"
+        >
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={(e) => void onSubmit(e)} noValidate className="mt-6 grid gap-4">
         {isSignUp && (
           <>
             <div role="radiogroup" aria-label="Account type" className="grid grid-cols-2 gap-2">
@@ -79,24 +127,49 @@ export function AuthForm({ mode, next }: AuthFormProps): React.JSX.Element {
                 </button>
               ))}
             </div>
-            <input name="name" required placeholder="Full name" autoComplete="name" className={INPUT_CLASS} />
+            <input
+              id="auth-name"
+              name="name"
+              value={fields.name}
+              onChange={(e) => setField("name", e.target.value)}
+              placeholder="Full name"
+              autoComplete="name"
+              aria-label="Full name"
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? "auth-name-error" : undefined}
+              className={inputClass(fieldErrors.name)}
+            />
+            <FieldError id="auth-name-error" message={fieldErrors.name} />
           </>
         )}
-        <input name="email" type="email" required placeholder="Email" autoComplete="email" className={INPUT_CLASS} />
         <input
+          id="auth-email"
+          name="email"
+          type="email"
+          value={fields.email}
+          onChange={(e) => setField("email", e.target.value)}
+          placeholder="Email"
+          autoComplete="email"
+          aria-label="Email"
+          aria-invalid={Boolean(fieldErrors.email)}
+          aria-describedby={fieldErrors.email ? "auth-email-error" : undefined}
+          className={inputClass(fieldErrors.email)}
+        />
+        <FieldError id="auth-email-error" message={fieldErrors.email} />
+        <input
+          id="auth-password"
           name="password"
           type="password"
-          required
-          minLength={8}
-          placeholder="Password (min 8 characters)"
+          value={fields.password}
+          onChange={(e) => setField("password", e.target.value)}
+          placeholder={isSignUp ? "Password (min 8 characters)" : "Password"}
           autoComplete={isSignUp ? "new-password" : "current-password"}
-          className={INPUT_CLASS}
+          aria-label="Password"
+          aria-invalid={Boolean(fieldErrors.password)}
+          aria-describedby={fieldErrors.password ? "auth-password-error" : undefined}
+          className={inputClass(fieldErrors.password)}
         />
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FieldError id="auth-password-error" message={fieldErrors.password} />
         <Button type="submit" size="lg" disabled={loading}>
           {loading ? "Please wait..." : isSignUp ? "Sign up" : "Sign in"}
         </Button>
@@ -108,14 +181,16 @@ export function AuthForm({ mode, next }: AuthFormProps): React.JSX.Element {
         <span className="h-px flex-1 bg-neutral-200 dark:bg-neutral-700" />
       </div>
 
-      <SocialButtons callbackURL={next} />
+      <SocialButtons
+        callbackURL={next}
+        errorCallbackURL={`/${mode}${query}`}
+        onError={setError}
+        disabled={loading}
+      />
 
       <p className="mt-6 text-center text-sm text-neutral-500">
         {isSignUp ? "Already have an account?" : "New to Maya?"}{" "}
-        <Link
-          href={`${isSignUp ? "/sign-in" : "/sign-up"}${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
-          className="font-semibold text-brand-500 hover:underline"
-        >
+        <Link href={`${isSignUp ? "/sign-in" : "/sign-up"}${query}`} className="font-semibold text-brand-500 hover:underline">
           {isSignUp ? "Sign in" : "Sign up"}
         </Link>
       </p>

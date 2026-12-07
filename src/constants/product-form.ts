@@ -6,16 +6,31 @@ export const PRODUCT_FORM_LIMITS = {
   stock: { min: 0, max: 100_000 },
 } as const;
 
-/** Catalog photo: the first thing shoppers see on the product card. SVG is not accepted (it can carry scripts). */
+/**
+ * Upload rules, shared by the browser (checks before uploading) and the server
+ * (Vercel Blob token limits and the final check before a product is saved).
+ * `types` maps each allowed file extension to the content type the file is stored with.
+ */
 export const IMAGE_UPLOAD = {
+  noun: "photo",
   maxBytes: 5 * 1024 * 1024,
-  accept: "image/png,image/jpeg,image/webp",
-  label: "PNG, JPG or WebP, up to 5 MB",
+  /** SVG is not accepted (it can carry scripts). */
+  types: { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" },
+  accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+  label: "JPG, PNG or WebP, up to 5 MB",
+  typeError: "The photo must be a JPG, PNG or WebP image.",
 } as const;
 
 /** 3D model used by the 3D viewer and the virtual try-on. */
 export const MODEL_UPLOAD = {
-  maxBytes: 20 * 1024 * 1024,
-  accept: ".glb,model/gltf-binary",
-  label: ".glb file, up to 20 MB",
+  noun: "3D model",
+  maxBytes: 10 * 1024 * 1024,
+  types: { glb: "model/gltf-binary", gltf: "model/gltf+json" },
+  /** Extensions only: browsers often report an empty or generic type for .glb and .gltf files. */
+  accept: ".glb,.gltf",
+  label: ".glb or .gltf file, up to 10 MB",
+  typeError: "The 3D model must be a .glb or .gltf file.",
 } as const;
+
+/** Unused uploads (for example from an abandoned form) older than this can be removed by the cleanup. */
+export const ORPHAN_UPLOAD_MIN_AGE_MS = 60 * 60 * 1000;

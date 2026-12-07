@@ -5,14 +5,17 @@ import { ProductPhoto } from "@/components/ui/ProductPhoto";
 import Link from "next/link";
 import { Box, CircleAlert, CircleCheck, ImageUp } from "lucide-react";
 import { createProduct } from "@/app/dashboard/products/new/actions";
+import { discardUploads } from "@/app/dashboard/products/actions";
 import { FileDropzone } from "@/components/dashboard/FileDropzone";
 import { DashCard } from "@/components/dashboard/DashCard";
 import { Button } from "@/components/ui/button";
 import { MayaLoader } from "@/components/ui/MayaLoader";
 import { PRODUCT_TYPES } from "@/constants";
 import { IMAGE_UPLOAD, MODEL_UPLOAD, PRODUCT_FORM_LIMITS } from "@/constants/product-form";
+import { UploadError, uploadFile } from "@/lib/blob-upload";
 import { detectImageType } from "@/lib/file-signature";
-import { checkImageSize, checkModelSize, validateProductFields } from "@/lib/product-form";
+import { validateProductFields } from "@/lib/product-form";
+import { checkUpload } from "@/lib/upload-rules";
 import type { FieldErrors, ProductFieldsInput } from "@/lib/product-form";
 import { cn } from "@/lib/utils";
 import type { Product, ProductCategory, ProductType } from "@/types/product";
@@ -72,8 +75,13 @@ function useObjectUrl(file: File | null): string | null {
   return url;
 }
 
-/** Seller form for a new catalog product: details, product type and style, catalog photo and .glb model. */
-export function ProductForm(): React.JSX.Element {
+interface ProductFormProps {
+  /** Signed-in seller. Uploads are stored in this seller's own folder. */
+  sellerId: string;
+}
+
+/** Seller form for a new catalog product: details, product type and style, catalog photo and 3D model. */
+export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
   const [state, formAction] = useActionState(createProduct, INITIAL_STATE);
   const [pending, startTransition] = useTransition();
   const [fields, setFields] = useState<ProductFieldsInput>({
@@ -89,6 +97,8 @@ export function ProductForm(): React.JSX.Element {
   const [checkingModel, setCheckingModel] = useState(false);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  /** Label shown while files go to storage, for example "Uploading 3D model… 40%". */
+  const [uploadLabel, setUploadLabel] = useState<string | null>(null);
 
   const imageUrl = useObjectUrl(image);
   const modelUrl = useObjectUrl(model);
@@ -111,31 +121,34 @@ export function ProductForm(): React.JSX.Element {
     }
   };
 
+  // Files are checked as soon as they are picked, so a file that is too big or the wrong type is never uploaded.
   const selectImage = async (file: File): Promise<void> => {
-    const sizeError = checkImageSize(file.size);
-    const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-    const typeError = detectImageType(head) ? null : "The photo must be a PNG, JPG or WebP image.";
-    const error = sizeError ?? typeError;
+    let error = checkUpload("image", file);
+    if (!error) {
+      const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      if (!detectImageType(head)) error = IMAGE_UPLOAD.typeError;
+    }
     setClientErrors((e) => ({ ...e, image: error ?? undefined }));
     setImage(error ? null : file);
   };
 
   const selectModel = async (file: File): Promise<void> => {
-    const sizeError = checkModelSize(file.size);
-    if (sizeError) {
-      setClientErrors((e) => ({ ...e, model: sizeError }));
+    const error = checkUpload("model", file);
+    if (error) {
+      setClientErrors((e) => ({ ...e, model: error }));
+      setModel(null);
       return;
     }
     setCheckingModel(true);
     // Parse the whole file now, so a broken model never reaches the 3D preview or the catalog.
-    const { validateGlb } = await import("@/lib/three/validate-glb");
-    const result = await validateGlb(file);
+    const { validateModel } = await import("@/lib/three/validate-glb");
+    const result = await validateModel(file);
     setCheckingModel(false);
     setClientErrors((e) => ({ ...e, model: result.ok ? undefined : result.error }));
     setModel(result.ok ? file : null);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setSubmitted(true);
     const { errors: fieldErrors } = validateProductFields(fields);
@@ -150,10 +163,34 @@ export function ProductForm(): React.JSX.Element {
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    if (!image) return;
+
+    // Files go from the browser straight to Vercel Blob; only their URLs are sent to the server action.
+    const uploaded: string[] = [];
     const data = new FormData();
     Object.entries(fields).forEach(([k, v]) => data.set(k, v));
-    if (image) data.set("image", image);
-    if (model) data.set("model", model);
+    try {
+      setUploadLabel("Uploading photo…");
+      const imageBlobUrl = await uploadFile("image", image, sellerId, (pct) => setUploadLabel(`Uploading photo… ${Math.round(pct)}%`));
+      uploaded.push(imageBlobUrl);
+      data.set("imageUrl", imageBlobUrl);
+      if (model) {
+        setUploadLabel("Uploading 3D model…");
+        const modelBlobUrl = await uploadFile("model", model, sellerId, (pct) => setUploadLabel(`Uploading 3D model… ${Math.round(pct)}%`));
+        uploaded.push(modelBlobUrl);
+        data.set("modelUrl", modelBlobUrl);
+      }
+    } catch (error: unknown) {
+      const message = error instanceof UploadError ? error.message : "The upload failed. Please try again.";
+      const field = uploaded.length === 0 ? "image" : "model";
+      setClientErrors((prev) => ({ ...prev, [field]: message }));
+      // Don't leave a half-finished upload in storage.
+      if (uploaded.length > 0) void discardUploads(uploaded);
+      return;
+    } finally {
+      setUploadLabel(null);
+    }
+    // The server checks the files again and deletes them itself if the product is not saved.
     // Submitting by hand (not via the form `action` prop) keeps the selected files if the server rejects them.
     startTransition(() => formAction(data));
   };
@@ -180,7 +217,7 @@ export function ProductForm(): React.JSX.Element {
   const { name: nameLimit, description: descLimit } = PRODUCT_FORM_LIMITS;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="relative">
+    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="relative">
       {state.status === "error" && state.message && (
         <div role="alert" className="mb-6 flex items-start gap-3 rounded-2xl border-2 border-destructive/30 bg-card px-4 py-3 text-sm">
           <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
@@ -348,7 +385,10 @@ export function ProductForm(): React.JSX.Element {
                 required
                 file={image}
                 onSelect={(f) => void selectImage(f)}
-                onClear={() => setImage(null)}
+                onClear={() => {
+                  setImage(null);
+                  setClientErrors((e) => ({ ...e, image: undefined }));
+                }}
                 error={visibleErrors.image}
                 icon={<ImageUp />}
                 aspect="square"
@@ -372,7 +412,10 @@ export function ProductForm(): React.JSX.Element {
                   accept={MODEL_UPLOAD.accept}
                   file={model}
                   onSelect={(f) => void selectModel(f)}
-                  onClear={() => setModel(null)}
+                  onClear={() => {
+                    setModel(null);
+                    setClientErrors((e) => ({ ...e, model: undefined }));
+                  }}
                   error={visibleErrors.model}
                   icon={<Box />}
                   aspect="square"
@@ -427,12 +470,12 @@ export function ProductForm(): React.JSX.Element {
         <Button asChild variant="outline">
           <Link href="/dashboard/products">Cancel</Link>
         </Button>
-        <Button type="submit" disabled={pending || checkingModel}>
-          {pending ? "Publishing…" : "Publish product"}
+        <Button type="submit" disabled={pending || checkingModel || uploadLabel !== null}>
+          {uploadLabel ? "Uploading…" : pending ? "Publishing…" : "Publish product"}
         </Button>
       </div>
 
-      {pending && <MayaLoader variant="fullscreen" label="Uploading and publishing your product…" />}
+      {(uploadLabel || pending) && <MayaLoader variant="fullscreen" label={uploadLabel ?? "Publishing your product…"} />}
     </form>
   );
 }

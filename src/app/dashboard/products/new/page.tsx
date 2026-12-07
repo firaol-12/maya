@@ -7,14 +7,14 @@ import { ProductForm } from "@/components/dashboard/ProductForm";
 export const metadata: Metadata = { title: "Add product" };
 
 export default async function NewProductPage(): Promise<React.JSX.Element> {
-  await requireSeller();
+  const user = await requireSeller();
   return (
     <>
       <PageHeader
         title="Add product"
         description="Add a new item to the shop with its photo and 3D model. Fields marked * are required."
       />
-      <ProductForm />
+      <ProductForm sellerId={user.id} />
     </>
   );
 }
