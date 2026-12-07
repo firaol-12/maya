@@ -11,6 +11,8 @@ interface FileDropzoneProps {
   accept: string;
   required?: boolean;
   file: File | null;
+  /** Shown instead of a file name when the product already has a saved file (edit mode). */
+  existingLabel?: string;
   onSelect: (file: File) => void;
   onClear: () => void;
   error?: string;
@@ -33,6 +35,7 @@ export function FileDropzone({
   accept,
   required,
   file,
+  existingLabel,
   onSelect,
   onClear,
   error,
@@ -60,13 +63,13 @@ export function FileDropzone({
       </div>
       <p className="mb-3 text-xs text-neutral-500">{description}</p>
 
-      {file && preview ? (
+      {(file || existingLabel) && preview ? (
         <div className={cn("mt-auto overflow-hidden rounded-2xl border-2 bg-brand-50", error ? "border-destructive" : "border-brand-100")}>
           <div className={cn("relative", aspectClass)}>{preview}</div>
           <div className="flex items-center justify-between gap-3 border-t border-brand-100 bg-card px-4 py-2.5">
             <p className="min-w-0 truncate text-sm">
-              <span className="font-semibold">{file.name}</span>
-              <span className="ml-2 text-xs text-neutral-500">{formatBytes(file.size)}</span>
+              <span className="font-semibold">{file ? file.name : existingLabel}</span>
+              {file && <span className="ml-2 text-xs text-neutral-500">{formatBytes(file.size)}</span>}
             </p>
             <div className="flex shrink-0 gap-2">
               <button

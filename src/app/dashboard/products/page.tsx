@@ -16,6 +16,7 @@ import { DashCard } from "@/components/dashboard/DashCard";
 import { DataTable, Td, Th } from "@/components/dashboard/DataTable";
 import { BarList } from "@/components/dashboard/charts/BarList";
 import { CleanUpUploadsButton } from "@/components/dashboard/CleanUpUploadsButton";
+import { ProductRowActions } from "@/components/dashboard/ProductRowActions";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Products" };
@@ -37,12 +38,13 @@ function StockBadge({ stock }: { stock: number }): React.JSX.Element {
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string; created?: string }>;
+  searchParams: Promise<{ range?: string; created?: string; updated?: string }>;
 }): Promise<React.JSX.Element> {
   const user = await requireSeller();
   const params = await searchParams;
   const range = parseRange(params.range);
   const created = params.created;
+  const updated = params.updated;
   const products = await getProductStats(user.id, range.from, range.to);
 
   const typeLabel = (v: string): string => PRODUCT_TYPES.find((t) => t.value === v)?.label ?? v;
@@ -73,6 +75,15 @@ export default async function ProductsPage({
           </div>
         }
       />
+      {updated && (
+        <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-brand-200 bg-brand-50 px-4 py-3 text-sm">
+          <CircleCheck className="size-4 shrink-0 text-brand-500" aria-hidden="true" />
+          <span className="font-semibold">Your changes are saved and live in the shop.</span>
+          <Link href={`/products/${encodeURIComponent(updated)}`} className="font-semibold text-brand-600 underline underline-offset-4">
+            View product page
+          </Link>
+        </div>
+      )}
       {created && (
         <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-brand-200 bg-brand-50 px-4 py-3 text-sm">
           <CircleCheck className="size-4 shrink-0 text-brand-500" aria-hidden="true" />
@@ -125,6 +136,7 @@ export default async function ProductsPage({
                 <Th align="right">Views</Th>
                 <Th align="right">Try-ons</Th>
                 <Th align="right">Conv.</Th>
+                <Th align="right"><span className="sr-only">Actions</span></Th>
               </tr>
             </thead>
             <tbody>
@@ -146,6 +158,9 @@ export default async function ProductsPage({
                   <Td align="right">{formatInteger(p.views)}</Td>
                   <Td align="right">{formatInteger(p.tryOns)}</Td>
                   <Td align="right">{p.views ? formatPercent(p.orders / p.views) : "–"}</Td>
+                  <Td align="right">
+                    <ProductRowActions productId={p.id} productName={p.name} />
+                  </Td>
                 </tr>
               ))}
             </tbody>

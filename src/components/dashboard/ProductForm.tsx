@@ -5,7 +5,7 @@ import { ProductPhoto } from "@/components/ui/ProductPhoto";
 import Link from "next/link";
 import { Box, CircleAlert, CircleCheck, ImageUp } from "lucide-react";
 import { createProduct } from "@/app/dashboard/products/new/actions";
-import { discardUploads } from "@/app/dashboard/products/actions";
+import { discardUploads, updateProduct } from "@/app/dashboard/products/actions";
 import { FileDropzone } from "@/components/dashboard/FileDropzone";
 import { DashCard } from "@/components/dashboard/DashCard";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import { checkUpload } from "@/lib/upload-rules";
 import type { FieldErrors, ProductFieldsInput } from "@/lib/product-form";
 import { cn } from "@/lib/utils";
 import type { Product, ProductCategory, ProductType } from "@/types/product";
-import type { ProductFormField, ProductFormState } from "@/types/product-form";
+import type { EditableProduct, ProductFormField, ProductFormState } from "@/types/product-form";
 
 const ProductViewer3D = dynamic(() => import("@/components/product/ProductViewer3D"), {
   ssr: false,
@@ -78,30 +78,38 @@ function useObjectUrl(file: File | null): string | null {
 interface ProductFormProps {
   /** Signed-in seller. Uploads are stored in this seller's own folder. */
   sellerId: string;
+  /** When set, the form edits this product instead of creating a new one. */
+  product?: EditableProduct;
 }
 
-/** Seller form for a new catalog product: details, product type and style, catalog photo and 3D model. */
-export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
-  const [state, formAction] = useActionState(createProduct, INITIAL_STATE);
+/** Seller form to add or edit a catalog product: details, product type and style, catalog photo and 3D model. */
+export function ProductForm({ sellerId, product }: ProductFormProps): React.JSX.Element {
+  const isEdit = Boolean(product);
+  const [state, formAction] = useActionState(isEdit ? updateProduct : createProduct, INITIAL_STATE);
   const [pending, startTransition] = useTransition();
   const [fields, setFields] = useState<ProductFieldsInput>({
-    name: "",
-    description: "",
-    price: "",
-    stock: "",
-    type: "",
-    category: "",
+    name: product?.name ?? "",
+    description: product?.description ?? "",
+    price: product?.price ?? "",
+    stock: product?.stock ?? "",
+    type: product?.type ?? "",
+    category: product?.category ?? "",
   });
   const [image, setImage] = useState<File | null>(null);
   const [model, setModel] = useState<File | null>(null);
+  /** Files already saved on the product (edit mode). Cleared when the seller removes or replaces them. */
+  const [existingImage, setExistingImage] = useState<string | null>(product?.imageUrl || null);
+  const [existingModel, setExistingModel] = useState<string | null>(product?.modelUrl ?? null);
   const [checkingModel, setCheckingModel] = useState(false);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
   /** Label shown while files go to storage, for example "Uploading 3D model… 40%". */
   const [uploadLabel, setUploadLabel] = useState<string | null>(null);
 
-  const imageUrl = useObjectUrl(image);
-  const modelUrl = useObjectUrl(model);
+  const newImageUrl = useObjectUrl(image);
+  const newModelUrl = useObjectUrl(model);
+  const imageUrl = newImageUrl ?? existingImage;
+  const modelUrl = newModelUrl ?? existingModel;
   const typeInfo = PRODUCT_TYPES.find((t) => t.value === fields.type);
 
   // Field errors appear after the first submit (file errors right away). Live checks take priority over
@@ -153,7 +161,7 @@ export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
     setSubmitted(true);
     const { errors: fieldErrors } = validateProductFields(fields);
     const next: FieldErrors = { ...fieldErrors, model: clientErrors.model };
-    if (!image) next.image = clientErrors.image ?? "Add a product photo.";
+    if (!image && !existingImage) next.image = clientErrors.image ?? "Add a product photo.";
     setClientErrors(next);
     if (Object.values(next).some(Boolean)) {
       // Move focus to the first invalid field (for radio groups and dropzones, their first input).
@@ -163,17 +171,21 @@ export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (!image) return;
-
     // Files go from the browser straight to Vercel Blob; only their URLs are sent to the server action.
+    // Unchanged files (edit mode) keep their current URL and are not uploaded again.
     const uploaded: string[] = [];
     const data = new FormData();
     Object.entries(fields).forEach(([k, v]) => data.set(k, v));
+    if (product) data.set("productId", product.id);
+    data.set("imageUrl", existingImage ?? "");
+    data.set("modelUrl", existingModel ?? "");
     try {
-      setUploadLabel("Uploading photo…");
-      const imageBlobUrl = await uploadFile("image", image, sellerId, (pct) => setUploadLabel(`Uploading photo… ${Math.round(pct)}%`));
-      uploaded.push(imageBlobUrl);
-      data.set("imageUrl", imageBlobUrl);
+      if (image) {
+        setUploadLabel("Uploading photo…");
+        const imageBlobUrl = await uploadFile("image", image, sellerId, (pct) => setUploadLabel(`Uploading photo… ${Math.round(pct)}%`));
+        uploaded.push(imageBlobUrl);
+        data.set("imageUrl", imageBlobUrl);
+      }
       if (model) {
         setUploadLabel("Uploading 3D model…");
         const modelBlobUrl = await uploadFile("model", model, sellerId, (pct) => setUploadLabel(`Uploading 3D model… ${Math.round(pct)}%`));
@@ -182,7 +194,7 @@ export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
       }
     } catch (error: unknown) {
       const message = error instanceof UploadError ? error.message : "The upload failed. Please try again.";
-      const field = uploaded.length === 0 ? "image" : "model";
+      const field = image && uploaded.length === 0 ? "image" : "model";
       setClientErrors((prev) => ({ ...prev, [field]: message }));
       // Don't leave a half-finished upload in storage.
       if (uploaded.length > 0) void discardUploads(uploaded);
@@ -384,9 +396,11 @@ export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
                 accept={IMAGE_UPLOAD.accept}
                 required
                 file={image}
+                existingLabel={existingImage ? "Current photo" : undefined}
                 onSelect={(f) => void selectImage(f)}
                 onClear={() => {
                   setImage(null);
+                  setExistingImage(null);
                   setClientErrors((e) => ({ ...e, image: undefined }));
                 }}
                 error={visibleErrors.image}
@@ -411,9 +425,11 @@ export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
                   hint={MODEL_UPLOAD.label}
                   accept={MODEL_UPLOAD.accept}
                   file={model}
+                  existingLabel={existingModel ? "Current 3D model" : undefined}
                   onSelect={(f) => void selectModel(f)}
                   onClear={() => {
                     setModel(null);
+                    setExistingModel(null);
                     setClientErrors((e) => ({ ...e, model: undefined }));
                   }}
                   error={visibleErrors.model}
@@ -471,11 +487,11 @@ export function ProductForm({ sellerId }: ProductFormProps): React.JSX.Element {
           <Link href="/dashboard/products">Cancel</Link>
         </Button>
         <Button type="submit" disabled={pending || checkingModel || uploadLabel !== null}>
-          {uploadLabel ? "Uploading…" : pending ? "Publishing…" : "Publish product"}
+          {uploadLabel ? "Uploading…" : pending ? (isEdit ? "Saving…" : "Publishing…") : isEdit ? "Save changes" : "Publish product"}
         </Button>
       </div>
 
-      {(uploadLabel || pending) && <MayaLoader variant="fullscreen" label={uploadLabel ?? "Publishing your product…"} />}
+      {(uploadLabel || pending) && <MayaLoader variant="fullscreen" label={uploadLabel ?? (isEdit ? "Saving your changes…" : "Publishing your product…")} />}
     </form>
   );
 }
